@@ -1,0 +1,114 @@
+\documentclass[fleqn,10pt]{olplainarticle}
+% Use option lineno for line numbers 
+
+\title{Complexiteit: huiswerk 2}
+
+\author[1]{Jenny Vermeltfoort, s3787494, j.vermeltfoort@leidenuniv.nl}
+
+\begin{document}
+
+\flushbottom
+\maketitle
+\thispagestyle{empty}
+
+
+\theoremstyle{definition}
+% Here I'm defining some "theorem environments":
+\newtheorem*{defn}{Definition}
+\newtheorem*{prop}{Proposition}
+\newtheorem*{theorem}{Theorem}
+\newcommand{\NP}{\mathbf{NP}}
+\newcommand{\NPC}{\mathbf{NPC}}
+\newcommand{\recp}[2]{\text{#1} {\leq}_p \text{#2}}
+
+\section*{Opdracht 1}
+\begin{defn} Het Paritie probleem (PA) wordt als volgt beschreven: Let $A = \{a_1, ..., a_n\} \subseteq \mathbb{Z}^+$.
+Is er een $I$ die voldoet aan: 
+\[\exists I.I \subseteq \{1, ..., n\}^* \land \sum_{i \in I} a_i = \sum_{i \in I^c} a_i\]
+\end{defn}
+
+
+\begin{defn} Het 2D Bin packing probleem (BP) wordt als volgt beschreven: 
+Een rechthoek $G = [0,m] \times [0,n] \subset \mathbb{N}^2$ en deel rechthoeken:
+$D_i = \{m_i, n_i | m_i, n_i \in \mathbb{Z}^+\}$ met $i = 1, ..., k$, hierbij $k$ de hoeveelheid deelrechthoeken. 
+
+Het probleem is oplosbaar voor een set van variabelen wanneer $\exists i.\forall d\in D_i$ waar, zonder rotatie, $\forall d$ in $G$ passen en geen onderlinge overlap hebben 
+\end{defn}
+
+
+\subsection*{Deelvraag 1.a}
+\begin{defn}
+$L \subseteq \{0, 1\}^*$ is in $\NP$ wanneer er een polynomiaal $\mathbf{P}: \mathbb{N} \to \mathbb{N}$ 
+bestaat en een TM $M$ die:
+\[x \in L \iff u \in  \{0, 1\}^{p(|x|)}$, zodat $M(x,u) = 1\]
+\end{defn}
+
+\begin{prop}
+BP $\in$ $\NP$
+\end{prop}
+
+\begin{proof}
+      We kunnen een algoritme beschrijven die gegeven een set van de probleem variabelen en een string $u \in \{0, 1\}^*$, \textit{waar} vergeeft wanneer een ordening van $D_i$ voldoet aan de criteria van het probleem.
+      De input variabelen hebben dan alleen een oplossing wanneer $M(\bar{x}, u) = 1$, met $\bar{x}$ een encodering van de input variabelen.
+
+      Het probleem kan gezien worden in $\mathbb{N}^2$ en voor $u$, de encodering van een oplossing, hoeft alleen gekeken te worden of de coordinaten van de deelrechthoeken
+      passen binnen de coordinaten van $G$ en dat de onderlingen coordinaten niet overlappen. De oplossing gecodeerd in $u$ bevat $k \times 4$ coordinaten van de vorm $(x, y)$. Er zijn $\binom{k}{2} = \frac{k!}{2!(k-2)!} = \frac{k*(k-1)}{2}$ paren van rechthoeken die met elkaar vergeleken moeten worden, dus $O(4 * \frac{k*(k-1)}{2}) \in \Theta(k^2) \in \mathbf{P}$.
+      Daarbij voldoet: 
+      \[|u| \leq ((log(m_i) + log(n_i)) \times k \times 4) \leq p(|x|)\]
+\end{proof}
+
+\subsection*{Deelvraag 1.b}
+
+\begin{prop}
+De reductie $\recp{PA}{BP}$ wordt polynomiaal begrenst in de grootte van de invoer van PA.
+\end{prop}
+
+\begin{proof}
+      Let $D_n = \{m_i, n_i | m_i = 1, n_i = 2a_i, i = \{1, ..., n\}\}$
+      Het bewijs volgt als voorheen beschreven in deelvraag 1.a. Het verschil is echter: 
+      \[
+      |u| \leq ((log(m_i) + log(n_i)) * k) \leq ((log(2) + log(\sum_{x \in A}x)) * k) \leq p(|x|)
+      \]
+      \noindent De som is linear in haar grootte, daarmee wordt $u$ in lengte nog steeds begrenst door haar polynomiale relatie tot $x$.
+\end{proof}
+
+\subsection*{Deelvraag 1.c}
+\begin{prop}
+      Wanneer $T$, $A = \{a_1, ..., a_n\}$ mapped aan $G = [0, 2] \times [0,\sum_{x \in A} x]$ en $D_n = \{m_i, n_i | m_i = 1, n_i = 2a_i, i = \{1, ..., n\}\}$, zal $\forall x.x \in L_{PA} \iff T(x) \in L_{BP}$ waar zijn.
+\end{prop}
+
+\begin{proof}
+      De grid van de rechthoek heeft: $Cellen(G) = 2 * \sum_{x \in A} x$ cellen, het grid kan verdeeld worden in twee rijen: 
+      \[Cellen(G_1) = \sum_{x \in A_1} 2x \iff Cellen(G_2) = \sum_{x \in A_2} 2x \iff Cellen(G_1) + Cellen(G_2) = 2 \times \sum_{x \in A} x\]
+      \[\\\\\\\implies \sum_{x \in A} x = \sum_{x \in A_1} x + \sum_{x \in A_2} x \]
+      met $A_1 \cup A_2 \subseteq A$.
+
+      Een partitie $I$ wordt gevormt wanneer:
+      \[
+            \sum_{i \in I} a_i = \sum_{i \in I^c} a_i = \frac{\sum_{x \in A} x}{2} \implies \sum_{x \in A} x = \sum_{i \in I} a_i + \sum_{i \in I^c} a_i
+      \]
+
+      Dit impliceert dus dat de twee partities van A gelijk zijn aan de twee rijen van de rechthoek $G$:
+      \[
+            \sum_{x \in A} x = \sum_{i \in I} a_i + \sum_{i \in I^c} a_i = \sum_{x \in A_1} x + \sum_{x \in A_2} x 
+            \iff Cellen(G_1) = Cellen(G_2) = \sum_{i \in I} a_i = \sum_{i \in I^c} a_i
+      \]
+      en daarmee:
+      \[
+            \forall x.x \in L_{PA} \iff T(x) \in L_{BP}
+      \]
+\end{proof}
+
+\subsection*{Deelvraag 1.d}
+Gegeven eerst een bewering, vervolgens of de bewering waar of onwaar is, met een korte beschrijving. Let $Q \in \mathbb{P}$ en $PA \in \NPC$:
+\begin{itemize}
+      \item $\recp{PA}{BP}$; waar; zie deelvraag 1.b en 1.c. invoer is polynomiaal begrenst en er is een algoritme in polynomiale tijd die PA omschrijft naar BP.
+      \item $\recp{BP}{PA}$; waar; BP $\in \NP$, zie 1.a, en PA $\in \NPC$ wat betekend dat Paritie $\NP$-hard is ($\forall L \in \NP: L {\leq}_p L_{PA}$). Dus per definitie is  $\recp{BP}{PA}$. 
+      \item BP $\in \NPC$; waar; PA is polynomiaal reduceerbaar aan BP, aangezien PA $\in \NPC$ is via de transitivity eigenschap ($\forall L \in \NP : L {\leq}_p$  $\recp{PA}{BP}$) ook BP $\in \NPC$ 
+      \item $\recp{Q}{PA}$; waar; per definitie van $\NP$-hard en $Q \in \mathbf{P} \subseteq \NP$.
+      \item $\recp{PA}{Q}$; niet waar; PA $\in \NPC$, dus zou  $\recp{PA}{Q}$ waar zijn dan zou $\mathbf{P} = \NP$ waar zijn, we nemen aan dat dit niet waar is.
+\end{itemize}
+
+
+
+\end{document}
